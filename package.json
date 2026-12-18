@@ -17,5 +17,6 @@
     "esbuild": "^0.28.2",
     "obsidian": "^1.16.0",
     "typescript": "^7.1.2"
-  }
+  },
+  "license": "MIT"
 }

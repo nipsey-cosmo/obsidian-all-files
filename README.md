@@ -68,3 +68,7 @@ The build writes `main.js`, `manifest.json` and `styles.css` to `../../vault/.ob
 Showing dotfiles and checking which file types Obsidian already handles both rely on Obsidian internals that are not part of its public API. Each use is guarded: if a future Obsidian version changes them, that feature switches off instead of breaking the app. Hidden files are not available on mobile.
 
 Anything a revealed dotfile contains, such as secrets in `.env`, becomes visible to every plugin in the vault, including sync. Add such names to **Keep these hidden** in the plugin settings.
+
+## License
+
+[MIT](LICENSE)
