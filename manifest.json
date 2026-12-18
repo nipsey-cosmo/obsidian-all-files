@@ -1,0 +1,9 @@
+{
+  "id": "all-files",
+  "name": "All Files",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Show every file type in the file explorer, and view or edit any file as text.",
+  "author": "Adam Tweedie",
+  "isDesktopOnly": false
+}

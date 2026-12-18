@@ -1,0 +1,146 @@
+.all-files-view {
+	padding: 0 !important;
+	display: flex;
+	flex-direction: column;
+}
+.all-files-editor {
+	flex: 1;
+	min-height: 0;
+}
+.all-files-editor .cm-editor {
+	height: 100%;
+	font-family: var(--font-monospace);
+	font-size: var(--code-size, var(--font-text-size));
+	background: var(--background-primary);
+	color: var(--text-normal);
+}
+.all-files-editor .cm-editor.cm-focused {
+	outline: none;
+}
+.all-files-editor .cm-scroller {
+	font-family: inherit;
+	line-height: 1.5;
+}
+.all-files-editor .cm-gutters {
+	background: var(--background-primary);
+	color: var(--text-faint);
+	border-right: 1px solid var(--background-modifier-border);
+}
+.all-files-editor .cm-activeLine,
+.all-files-editor .cm-activeLineGutter {
+	background: var(--background-secondary);
+}
+.all-files-editor .cm-selectionBackground,
+.all-files-editor .cm-editor.cm-focused .cm-selectionBackground {
+	background: var(--text-selection) !important;
+}
+.all-files-editor .cm-cursor {
+	border-left-color: var(--text-normal);
+}
+.all-files-editor .cm-panels {
+	background: var(--background-secondary);
+	color: var(--text-normal);
+}
+.all-files-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--size-4-2);
+	padding: var(--size-4-2) var(--size-4-4);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+.all-files-hex {
+	flex: 1;
+	margin: 0;
+	padding: var(--size-4-4);
+	overflow: auto;
+	font-family: var(--font-monospace);
+	font-size: var(--code-size, var(--font-text-size));
+	user-select: text;
+}
+.all-files-notice {
+	padding: var(--size-4-8);
+	text-align: center;
+	color: var(--text-muted);
+}
+
+/* Syntax colours (tokens come from Obsidian's built-in Prism) */
+.all-files-editor .token.comment,
+.all-files-editor .token.prolog,
+.all-files-editor .token.doctype,
+.all-files-editor .token.cdata { color: var(--code-comment); font-style: italic; }
+.all-files-editor .token.keyword,
+.all-files-editor .token.atrule,
+.all-files-editor .token.rule,
+.all-files-editor .token.important { color: var(--code-keyword); }
+.all-files-editor .token.string,
+.all-files-editor .token.char,
+.all-files-editor .token.attr-value,
+.all-files-editor .token.regex,
+.all-files-editor .token.url { color: var(--code-string); }
+.all-files-editor .token.number,
+.all-files-editor .token.boolean,
+.all-files-editor .token.constant,
+.all-files-editor .token.symbol,
+.all-files-editor .token.entity { color: var(--code-value); }
+.all-files-editor .token.function,
+.all-files-editor .token.builtin { color: var(--code-function); }
+.all-files-editor .token.property,
+.all-files-editor .token.key,
+.all-files-editor .token.attr-name,
+.all-files-editor .token.variable,
+.all-files-editor .token.selector,
+.all-files-editor .token.parameter { color: var(--code-property); }
+.all-files-editor .token.tag,
+.all-files-editor .token.class-name,
+.all-files-editor .token.namespace,
+.all-files-editor .token.section,
+.all-files-editor .token.title { color: var(--code-tag); }
+.all-files-editor .token.operator,
+.all-files-editor .token.entity { color: var(--code-operator); }
+.all-files-editor .token.punctuation { color: var(--code-punctuation); }
+.all-files-editor .token.inserted { color: var(--color-green); }
+.all-files-editor .token.deleted { color: var(--color-red); }
+.all-files-editor .token.bold,
+.all-files-editor .token.important { font-weight: bold; }
+
+/* CSV / TSV table */
+.all-files-table-wrap {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+}
+.all-files-table {
+	border-collapse: collapse;
+	font-size: var(--font-ui-small);
+	font-variant-numeric: tabular-nums;
+	user-select: text;
+}
+.all-files-table th,
+.all-files-table td {
+	border: 1px solid var(--background-modifier-border);
+	padding: var(--size-4-1) var(--size-4-2);
+	max-width: 32em;
+	white-space: pre-wrap;
+	vertical-align: top;
+	text-align: left;
+}
+.all-files-table thead th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background: var(--background-secondary);
+	font-weight: var(--font-semibold);
+	cursor: pointer;
+}
+.all-files-table th[data-sort="asc"]::after { content: " ▲"; color: var(--text-faint); }
+.all-files-table th[data-sort="desc"]::after { content: " ▼"; color: var(--text-faint); }
+.all-files-table tbody tr:nth-child(even) { background: var(--background-primary-alt); }
+.all-files-table tbody tr:hover { background: var(--background-modifier-hover); }
+.all-files-table .all-files-rownum {
+	color: var(--text-faint);
+	text-align: right;
+	background: var(--background-secondary);
+}
