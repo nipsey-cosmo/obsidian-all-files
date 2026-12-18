@@ -15,7 +15,7 @@ interface Settings {
 
 const DEFAULTS: Settings = {
 	showAllFiles: true,
-	showHiddenFiles: true,
+	showHiddenFiles: false,
 	keepHidden: ".git, .trash, .Trash, .DS_Store, .venv, .cache, .npm-cache",
 	lineNumbers: true,
 	wordWrap: false,
@@ -196,7 +196,7 @@ class AllFilesSettingTab extends PluginSettingTab {
 
 		const hiddenSetting = new Setting(containerEl)
 			.setName("Show hidden files")
-			.setDesc("Show files and folders whose names start with a dot, such as .gitignore or .env. Anything in them becomes visible to every plugin in this vault, including sync.")
+			.setDesc("Off by default. Show files and folders whose names start with a dot, such as .gitignore or .env. Anything in them becomes visible to every plugin in this vault, including sync.")
 			.addToggle((t) =>
 				t.setValue(s.showHiddenFiles).onChange(async (v) => {
 					s.showHiddenFiles = v;
