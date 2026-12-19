@@ -53,11 +53,6 @@ export function prismLanguageFor(fileName: string, extension: string): string | 
 /** Skip highlighting past this size; the editor stays responsive. */
 const MAX_HIGHLIGHT_CHARS = 1_000_000;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Prism = any;
-let prismPromise: Promise<Prism> | null = null;
-const getPrism = () => (prismPromise ??= loadPrism());
-
 const refresh = StateEffect.define<null>();
 
 interface PrismToken {
@@ -65,6 +60,14 @@ interface PrismToken {
 	alias?: string | string[];
 	content: string | PrismToken | (string | PrismToken)[];
 }
+
+/** The parts of Prism used here. Obsidian types loadPrism() as Promise<any>. */
+interface Prism {
+	languages: Record<string, unknown>;
+	tokenize(text: string, grammar: unknown): (string | PrismToken)[];
+}
+let prismPromise: Promise<Prism> | null = null;
+const getPrism = () => (prismPromise ??= loadPrism() as Promise<Prism>);
 
 /** Flatten Prism's nested token tree into non-overlapping, ordered marks. */
 function addTokens(
@@ -112,7 +115,7 @@ export function prismHighlighting(language: string): Extension {
 
 			private async run() {
 				const prism = await getPrism();
-				const grammar = prism?.languages?.[language];
+				const grammar = prism.languages[language];
 				if (this.dead || !grammar) return;
 				const doc = this.view.state.doc;
 				if (doc.length > MAX_HIGHLIGHT_CHARS) return;

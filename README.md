@@ -59,9 +59,11 @@ npm install
 npm run build
 ```
 
-The build writes `main.js`, `manifest.json` and `styles.css` to `../../vault/.obsidian/plugins/all-files/` (change `outdir` in `esbuild.config.mjs`). Copy those three files to `<your vault>/.obsidian/plugins/all-files/`, then enable **All Files** under Settings → Community plugins.
+The build writes `main.js` to the repo root. Copy `main.js`, `manifest.json` and `styles.css` to `<your vault>/.obsidian/plugins/all-files/`, then enable **All Files** under Settings → Community plugins.
 
-`npm run dev` rebuilds on every change.
+`npm run dev` rebuilds on every change, straight into `../../vault/.obsidian/plugins/all-files/` (change `outdir` in `esbuild.config.mjs`).
+
+To release, bump the version in `manifest.json`, `package.json` and `versions.json`, then push a tag with the same number. The release workflow builds, attests and publishes the files.
 
 ## Caveats
 

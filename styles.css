@@ -1,5 +1,6 @@
-.all-files-view {
-	padding: 0 !important;
+/* Two extra classes to outrank Obsidian's own .view-content padding. */
+.workspace-leaf-content .view-content.all-files-view {
+	padding: 0;
 	display: flex;
 	flex-direction: column;
 }
@@ -30,9 +31,10 @@
 .all-files-editor .cm-activeLineGutter {
 	background: var(--background-secondary);
 }
-.all-files-editor .cm-selectionBackground,
-.all-files-editor .cm-editor.cm-focused .cm-selectionBackground {
-	background: var(--text-selection) !important;
+/* Mirrors CodeMirror's own selector, plus one class, to outrank its base theme. */
+.all-files-editor .cm-editor .cm-selectionBackground,
+.all-files-editor .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+	background: var(--text-selection);
 }
 .all-files-editor .cm-cursor {
 	border-left-color: var(--text-normal);

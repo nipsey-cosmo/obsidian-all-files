@@ -1,4 +1,4 @@
-import { App, Plugin, PluginSettingTab, Setting, TAbstractFile, TFile } from "obsidian";
+import { App, Plugin, PluginSettingTab, Setting, SettingDefinitionRender, TAbstractFile, TFile } from "obsidian";
 import { AnyFileView, VIEW_TYPE } from "./view";
 import { HiddenFiles } from "./hidden";
 
@@ -178,74 +178,107 @@ class AllFilesSettingTab extends PluginSettingTab {
 		super(app, plugin);
 	}
 
-	display() {
-		const { containerEl } = this;
-		containerEl.empty();
+	/** Obsidian 1.13+ renders and searches these itself. */
+	getSettingDefinitions(): SettingDefinitionRender[] {
 		const s = this.plugin.settings;
+		const hiddenSupported = this.plugin.hidden.supported;
+		return [
+			{
+				name: "Show all files in the file explorer",
+				desc: "Turns on Obsidian's \"Detect all file extensions\" option.",
+				render: (setting) => {
+					setting.addToggle((t) =>
+						t.setValue(s.showAllFiles).onChange(async (v) => {
+							s.showAllFiles = v;
+							await this.plugin.saveSettings();
+							this.plugin.applyShowAllFiles();
+						}),
+					);
+				},
+			},
+			{
+				name: "Show hidden files",
+				desc: hiddenSupported
+					? "Off by default. Show files and folders whose names start with a dot, such as .gitignore or .env. Anything in them becomes visible to every plugin in this vault, including sync."
+					: "Not available on this device.",
+				render: (setting) => {
+					setting
+						.addToggle((t) =>
+							t.setValue(s.showHiddenFiles).onChange(async (v) => {
+								s.showHiddenFiles = v;
+								await this.plugin.saveSettings();
+								if (v) await this.plugin.hidden.enable();
+								else await this.plugin.hidden.disable();
+							}),
+						)
+						.setDisabled(!hiddenSupported);
+				},
+			},
+			{
+				name: "Keep these hidden",
+				desc: `Comma-separated dotfile or dotfolder names to leave out, e.g. ".git". The vault's ${this.app.vault.configDir} folder is always left out.`,
+				render: (setting) => {
+					setting
+						.addText((t) =>
+							t.setValue(s.keepHidden).onChange(async (v) => {
+								s.keepHidden = v;
+								await this.plugin.saveSettings();
+							}),
+						)
+						.addButton((b) =>
+							b.setButtonText("Apply").onClick(async () => {
+								await this.plugin.hidden.refresh();
+							}),
+						);
+				},
+			},
+			{
+				name: "Line numbers",
+				render: (setting) => {
+					setting.addToggle((t) =>
+						t.setValue(s.lineNumbers).onChange(async (v) => {
+							s.lineNumbers = v;
+							await this.plugin.saveSettings();
+							this.plugin.refreshOpenViews();
+						}),
+					);
+				},
+			},
+			{
+				name: "Wrap long lines",
+				render: (setting) => {
+					setting.addToggle((t) =>
+						t.setValue(s.wordWrap).onChange(async (v) => {
+							s.wordWrap = v;
+							await this.plugin.saveSettings();
+							this.plugin.refreshOpenViews();
+						}),
+					);
+				},
+			},
+			{
+				name: "Extensions to leave alone",
+				desc: "Comma-separated, e.g. \"zip, dmg\". These keep opening in your default app. Reload Obsidian after changing.",
+				render: (setting) => {
+					setting.addText((t) =>
+						t.setPlaceholder("zip, dmg").setValue(s.ignoredExtensions).onChange(async (v) => {
+							s.ignoredExtensions = v;
+							await this.plugin.saveSettings();
+						}),
+					);
+				},
+			},
+		];
+	}
 
-		new Setting(containerEl)
-			.setName("Show all files in the file explorer")
-			.setDesc("Turns on Obsidian's \"Detect all file extensions\" option.")
-			.addToggle((t) =>
-				t.setValue(s.showAllFiles).onChange(async (v) => {
-					s.showAllFiles = v;
-					await this.plugin.saveSettings();
-					this.plugin.applyShowAllFiles();
-				}),
-			);
-
-		const hiddenSetting = new Setting(containerEl)
-			.setName("Show hidden files")
-			.setDesc("Off by default. Show files and folders whose names start with a dot, such as .gitignore or .env. Anything in them becomes visible to every plugin in this vault, including sync.")
-			.addToggle((t) =>
-				t.setValue(s.showHiddenFiles).onChange(async (v) => {
-					s.showHiddenFiles = v;
-					await this.plugin.saveSettings();
-					if (v) await this.plugin.hidden.enable();
-					else await this.plugin.hidden.disable();
-				}),
-			);
-		if (!this.plugin.hidden.supported) hiddenSetting.setDesc("Not available on this device.").setDisabled(true);
-
-		new Setting(containerEl)
-			.setName("Keep these hidden")
-			.setDesc("Comma-separated dotfile or dotfolder names to leave out, e.g. \".git\". The vault's .obsidian folder is always left out.")
-			.addText((t) =>
-				t.setValue(s.keepHidden).onChange(async (v) => {
-					s.keepHidden = v;
-					await this.plugin.saveSettings();
-				}),
-			)
-			.addButton((b) =>
-				b.setButtonText("Apply").onClick(async () => {
-					await this.plugin.hidden.refresh();
-				}),
-			);
-
-		new Setting(containerEl).setName("Line numbers").addToggle((t) =>
-			t.setValue(s.lineNumbers).onChange(async (v) => {
-				s.lineNumbers = v;
-				await this.plugin.saveSettings();
-				this.plugin.refreshOpenViews();
-			}),
-		);
-
-		new Setting(containerEl).setName("Wrap long lines").addToggle((t) =>
-			t.setValue(s.wordWrap).onChange(async (v) => {
-				s.wordWrap = v;
-				await this.plugin.saveSettings();
-				this.plugin.refreshOpenViews();
-			}),
-		);
-
-		new Setting(containerEl)
-			.setName("Extensions to leave alone")
-			.setDesc("Comma-separated, e.g. \"zip, dmg\". These keep opening in your default app. Reload Obsidian after changing.")
-			.addText((t) =>
-				t.setPlaceholder("zip, dmg").setValue(s.ignoredExtensions).onChange(async (v) => {
-					s.ignoredExtensions = v;
-					await this.plugin.saveSettings();
-				}),
-			);
+	/** Fallback for Obsidian before 1.13, which ignores getSettingDefinitions(). */
+	display() {
+		this.containerEl.empty();
+		for (const { name, desc, render } of this.getSettingDefinitions()) {
+			const setting = new Setting(this.containerEl).setName(name);
+			if (desc) setting.setDesc(desc);
+			// Our render callbacks ignore the group argument, which older versions don't have.
+			(render as (setting: Setting) => void)(setting);
+		}
 	}
 }
