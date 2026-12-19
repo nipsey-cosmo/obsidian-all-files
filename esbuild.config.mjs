@@ -2,12 +2,14 @@ import esbuild from "esbuild";
 import { copyFileSync, mkdirSync } from "node:fs";
 import { builtinModules } from "node:module";
 
-// Build straight into the vault's plugin folder.
-const outdir = "../../vault/.obsidian/plugins/all-files";
 const prod = process.argv[2] === "production";
+// Production builds go to the repo root, where Obsidian's review and the release
+// workflow expect main.js. Dev builds go straight into the vault's plugin folder.
+const outdir = prod ? "." : "../../vault/.obsidian/plugins/all-files";
 
-mkdirSync(outdir, { recursive: true });
 const copyStatic = () => {
+	if (prod) return;
+	mkdirSync(outdir, { recursive: true });
 	copyFileSync("manifest.json", `${outdir}/manifest.json`);
 	copyFileSync("styles.css", `${outdir}/styles.css`);
 };
